@@ -1,0 +1,1244 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>StoreFix Co. – Security & Store Tools</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;500;600;700;800&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: { sora: ['Sora','sans-serif'], dm: ['DM Sans','sans-serif'] },
+          colors: {
+            brand: { 50:'#eff6ff',100:'#dbeafe',200:'#bfdbfe',300:'#93c5fd',400:'#60a5fa',500:'#3b82f6',600:'#2563eb',700:'#1d4ed8',800:'#1e40af',900:'#1e3a8a' },
+            slate: { 50:'#f8fafc',100:'#f1f5f9',200:'#e2e8f0',300:'#cbd5e1',400:'#94a3b8',500:'#64748b',600:'#475569',700:'#334155',800:'#1e293b',900:'#0f172a' }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; }
+    body { font-family: 'DM Sans', sans-serif; background: #f8fafc; color: #1e293b; overflow-x: hidden; }
+    h1,h2,h3,h4,h5 { font-family: 'Sora', sans-serif; }
+
+    /* ── Animated gradient hero bg ── */
+    .hero-bg {
+      background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 40%, #1d4ed8 70%, #0f172a 100%);
+      background-size: 300% 300%;
+      animation: gradShift 12s ease infinite;
+    }
+    @keyframes gradShift {
+      0%{background-position:0% 50%} 50%{background-position:100% 50%} 100%{background-position:0% 50%}
+    }
+
+    /* ── Grid pattern overlay ── */
+    .grid-overlay {
+      background-image: linear-gradient(rgba(255,255,255,.03) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.03) 1px, transparent 1px);
+      background-size: 40px 40px;
+    }
+
+    /* ── Glow effects ── */
+    .glow-blue { box-shadow: 0 0 40px rgba(59,130,246,.35); }
+    .glow-sm { box-shadow: 0 0 20px rgba(59,130,246,.2); }
+
+    /* ── SPA page transitions ── */
+    .page { display:none; opacity:0; transform:translateY(16px); transition: opacity .4s ease, transform .4s ease; }
+    .page.active { display:block; opacity:1; transform:translateY(0); }
+
+    /* ── Loader bar ── */
+    #loaderBar {
+      position:fixed; top:0; left:0; height:3px; width:0%;
+      background: linear-gradient(90deg,#3b82f6,#60a5fa,#93c5fd);
+      z-index:9999; transition:width .05s linear;
+    }
+
+    /* ── Progress ring ── */
+    .progress-ring circle { transition: stroke-dashoffset 1.4s ease; }
+
+    /* ── Cards hover ── */
+    .feature-card { transition: transform .25s ease, box-shadow .25s ease; }
+    .feature-card:hover { transform:translateY(-4px); box-shadow:0 20px 40px rgba(59,130,246,.12); }
+
+    /* ── Badge pulse ── */
+    .pulse-dot::before {
+      content:''; display:inline-block; width:8px; height:8px; border-radius:50%;
+      background:#22c55e; margin-right:6px;
+      animation: pulse 2s infinite;
+    }
+    @keyframes pulse { 0%,100%{opacity:1;transform:scale(1)} 50%{opacity:.6;transform:scale(1.3)} }
+
+    /* ── Modal ── */
+    .modal-backdrop { position:fixed; inset:0; background:rgba(15,23,42,.7); backdrop-filter:blur(6px); z-index:1000; display:none; opacity:0; transition:opacity .3s ease; }
+    .modal-backdrop.open { display:flex; opacity:1; }
+    .modal-box { transform:scale(.94) translateY(20px); transition:transform .35s cubic-bezier(.34,1.56,.64,1), opacity .3s ease; opacity:0; }
+    .modal-backdrop.open .modal-box { transform:scale(1) translateY(0); opacity:1; }
+
+    /* ── Scan animation ── */
+    .scan-line {
+      position:absolute; left:0; right:0; height:2px;
+      background:linear-gradient(90deg,transparent,#3b82f6,transparent);
+      animation: scanDown 2s linear infinite;
+    }
+    @keyframes scanDown { 0%{top:0} 100%{top:100%} }
+
+    /* ── Metric bar animation ── */
+    .metric-bar { width:0%; transition:width 1.2s cubic-bezier(.4,0,.2,1); }
+    .metric-bar.animate { width:var(--w); }
+
+    /* ── Score ring numbers ── */
+    @keyframes countUp { from{opacity:0;transform:scale(.7)} to{opacity:1;transform:scale(1)} }
+    .score-in { animation:countUp .6s ease forwards; }
+
+    /* ── Tabs ── */
+    .tab-btn.active { color:#2563eb; border-bottom:2px solid #2563eb; }
+
+    /* ── Package card ── */
+    .pkg-card { cursor:pointer; transition:all .25s ease; border:2px solid transparent; }
+    .pkg-card:hover { border-color:#3b82f6; }
+    .pkg-card.selected { border-color:#2563eb; background:#eff6ff; }
+    .pkg-card.popular { position:relative; }
+
+    /* ── Tooltip ── */
+    .tooltip { position:relative; }
+    .tooltip:hover .tt { display:block; }
+    .tt { display:none; position:absolute; bottom:calc(100% + 6px); left:50%; transform:translateX(-50%);
+          background:#1e293b; color:#fff; font-size:11px; padding:4px 10px; border-radius:6px; white-space:nowrap; z-index:10; }
+
+    /* ── Form inputs ── */
+    .sf-input { border:1.5px solid #cbd5e1; border-radius:8px; padding:10px 14px; font-size:14px; width:100%; outline:none; transition:border-color .2s; font-family:'DM Sans',sans-serif; }
+    .sf-input:focus { border-color:#3b82f6; box-shadow:0 0 0 3px rgba(59,130,246,.12); }
+
+    /* ── Confirmation screen ── */
+    .confetti-dot { position:absolute; border-radius:50%; animation:confetti 1.2s ease forwards; }
+    @keyframes confetti { 0%{opacity:1;transform:translateY(0) scale(1)} 100%{opacity:0;transform:translateY(-80px) scale(.4)} }
+
+    /* ── Sticky nav ── */
+    #navbar { transition:background .3s, box-shadow .3s; }
+    #navbar.scrolled { background:rgba(255,255,255,.97); box-shadow:0 1px 20px rgba(0,0,0,.08); }
+
+    /* ── Trust counter ── */
+    @keyframes fadeSlideUp { from{opacity:0;transform:translateY(24px)} to{opacity:1;transform:translateY(0)} }
+    .fade-up { animation:fadeSlideUp .6s ease forwards; }
+    .fade-up-d1 { animation-delay:.1s; opacity:0; }
+    .fade-up-d2 { animation-delay:.25s; opacity:0; }
+    .fade-up-d3 { animation-delay:.4s; opacity:0; }
+    .fade-up-d4 { animation-delay:.55s; opacity:0; }
+
+    /* Scroll reveal */
+    .reveal { opacity:0; transform:translateY(30px); transition:opacity .6s ease, transform .6s ease; }
+    .reveal.visible { opacity:1; transform:translateY(0); }
+  </style>
+</head>
+<body class="antialiased">
+
+<!-- ════════════════════ LOADER BAR ════════════════════ -->
+<div id="loaderBar"></div>
+
+<!-- ════════════════════ NAVBAR ════════════════════ -->
+<nav id="navbar" class="fixed top-0 left-0 right-0 z-50 bg-transparent">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div class="flex items-center justify-between h-16">
+      <!-- Logo -->
+      <a href="#" onclick="showPage('home')" class="flex items-center gap-2.5">
+        <div class="w-8 h-8 bg-brand-600 rounded-lg flex items-center justify-center shadow-md">
+          <svg class="w-4 h-4 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75m-3-7.036A11.959 11.959 0 013.598 6 11.955 11.955 0 003 12c0 5.592 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.31-.21-2.57-.598-3.75h-.152c-3.196 0-6.1-1.248-8.25-3.286z"/>
+          </svg>
+        </div>
+        <span class="font-sora font-700 text-slate-900 text-lg tracking-tight">StoreFix <span class="text-brand-600 font-800">Co.</span></span>
+      </a>
+
+      <!-- Desktop nav -->
+      <div class="hidden md:flex items-center gap-8">
+        <a href="#features-section" class="text-sm text-slate-600 hover:text-brand-600 font-medium transition-colors">Features</a>
+        <a href="#tools-section" class="text-sm text-slate-600 hover:text-brand-600 font-medium transition-colors">Tools</a>
+        <a href="#pricing-section" class="text-sm text-slate-600 hover:text-brand-600 font-medium transition-colors">Pricing</a>
+        <button onclick="openModal('pro')" class="bg-brand-600 hover:bg-brand-700 text-white text-sm font-semibold px-5 py-2 rounded-lg transition-all shadow-sm hover:shadow-md">
+          Get Started
+        </button>
+      </div>
+
+      <!-- Mobile menu btn -->
+      <button id="mobileMenuBtn" class="md:hidden text-slate-700 p-2" onclick="toggleMobileMenu()">
+        <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/></svg>
+      </button>
+    </div>
+
+    <!-- Mobile menu -->
+    <div id="mobileMenu" class="md:hidden hidden bg-white rounded-xl shadow-lg mb-4 p-4 border border-slate-100">
+      <div class="flex flex-col gap-3">
+        <a href="#features-section" onclick="toggleMobileMenu()" class="text-sm text-slate-700 font-medium py-2 px-3 rounded-lg hover:bg-slate-50">Features</a>
+        <a href="#tools-section" onclick="toggleMobileMenu()" class="text-sm text-slate-700 font-medium py-2 px-3 rounded-lg hover:bg-slate-50">Tools</a>
+        <a href="#pricing-section" onclick="toggleMobileMenu()" class="text-sm text-slate-700 font-medium py-2 px-3 rounded-lg hover:bg-slate-50">Pricing</a>
+        <button onclick="openModal('pro'); toggleMobileMenu()" class="bg-brand-600 text-white text-sm font-semibold px-5 py-2.5 rounded-lg w-full">Get Started</button>
+      </div>
+    </div>
+  </div>
+</nav>
+
+<!-- ════════════════════════════════════════════════
+     PAGE 1 – HOMEPAGE
+════════════════════════════════════════════════ -->
+<div id="page-home" class="page active">
+
+  <!-- ── Hero ── -->
+  <section class="hero-bg grid-overlay min-h-screen flex flex-col items-center justify-center px-4 pt-24 pb-16 relative overflow-hidden">
+
+    <!-- Floating orbs -->
+    <div class="absolute top-20 left-10 w-64 h-64 bg-brand-500 rounded-full opacity-10 blur-3xl pointer-events-none"></div>
+    <div class="absolute bottom-20 right-10 w-96 h-96 bg-blue-400 rounded-full opacity-8 blur-3xl pointer-events-none"></div>
+    <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] bg-brand-700 rounded-full opacity-10 blur-3xl pointer-events-none"></div>
+
+    <div class="relative z-10 max-w-4xl mx-auto text-center">
+      <!-- Badge -->
+      <div class="inline-flex items-center gap-2 bg-white/10 backdrop-blur border border-white/20 text-white/90 text-xs font-semibold px-4 py-2 rounded-full mb-8">
+        <span class="pulse-dot"></span>
+        Live Store Analysis — Real-time Security & Performance Insights
+      </div>
+
+      <!-- Headline -->
+      <h1 class="text-4xl sm:text-5xl md:text-6xl font-sora font-800 text-white leading-tight mb-6">
+        Powerful Tools to<br/>
+        <span class="bg-gradient-to-r from-blue-300 to-cyan-200 bg-clip-text text-transparent">Optimize & Secure</span><br/>
+        Your Store
+      </h1>
+      <p class="text-slate-300 text-lg md:text-xl max-w-2xl mx-auto mb-10 leading-relaxed">
+        Run quick analyses, generate actionable reports, and unlock professional fixes for your store — trusted by 1,000+ Shopify merchants worldwide.
+      </p>
+
+      <!-- URL Input -->
+      <div class="bg-white/10 backdrop-blur-md border border-white/20 rounded-2xl p-2 flex flex-col sm:flex-row gap-2 max-w-2xl mx-auto shadow-2xl">
+        <input id="heroUrl" type="url" placeholder="https://clientstore.com" class="flex-1 bg-white text-slate-800 placeholder-slate-400 rounded-xl px-5 py-3.5 text-sm font-medium outline-none border-0" />
+        <button onclick="startAnalysis()" class="bg-brand-600 hover:bg-brand-500 text-white font-semibold px-7 py-3.5 rounded-xl transition-all shadow-lg hover:shadow-brand-600/40 flex items-center justify-center gap-2 whitespace-nowrap">
+          <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+          Analyze Store
+        </button>
+      </div>
+
+      <p class="text-slate-400 text-xs mt-4">No account required · Free scan · Results in ~10 seconds</p>
+    </div>
+
+    <!-- Hero stats strip -->
+    <div class="relative z-10 mt-16 max-w-3xl mx-auto w-full grid grid-cols-3 gap-4 px-4">
+      <div class="bg-white/8 backdrop-blur border border-white/15 rounded-xl p-4 text-center">
+        <div class="text-2xl font-sora font-800 text-white">1,000+</div>
+        <div class="text-slate-400 text-xs mt-1">Stores Protected</div>
+      </div>
+      <div class="bg-white/8 backdrop-blur border border-white/15 rounded-xl p-4 text-center">
+        <div class="text-2xl font-sora font-800 text-white">99.9%</div>
+        <div class="text-slate-400 text-xs mt-1">Success Rate</div>
+      </div>
+      <div class="bg-white/8 backdrop-blur border border-white/15 rounded-xl p-4 text-center">
+        <div class="text-2xl font-sora font-800 text-white">24/7</div>
+        <div class="text-slate-400 text-xs mt-1">Expert Support</div>
+      </div>
+    </div>
+
+    <!-- Scroll indicator -->
+    <div class="absolute bottom-8 left-1/2 -translate-x-1/2 flex flex-col items-center gap-1 text-slate-400 text-xs animate-bounce">
+      <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
+    </div>
+  </section>
+
+  <!-- ── Features Section ── -->
+  <section id="features-section" class="py-24 bg-white px-4">
+    <div class="max-w-6xl mx-auto">
+      <div class="text-center mb-16 reveal">
+        <div class="inline-flex items-center gap-2 bg-brand-50 text-brand-700 text-xs font-semibold px-3 py-1.5 rounded-full mb-4">WHAT WE ANALYZE</div>
+        <h2 class="text-3xl sm:text-4xl font-sora font-700 text-slate-900 mb-4">Everything Your Store Needs</h2>
+        <p class="text-slate-500 text-lg max-w-2xl mx-auto">Four powerful analysis engines working together to identify and fix issues before they cost you sales.</p>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+        <!-- Security -->
+        <div class="feature-card bg-white border border-slate-100 rounded-2xl p-6 shadow-sm hover:shadow-brand-100 reveal fade-up-d1">
+          <div class="w-12 h-12 bg-red-50 rounded-xl flex items-center justify-center mb-5">
+            <svg class="w-6 h-6 text-red-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75m-3-7.036A11.959 11.959 0 013.598 6 11.955 11.955 0 003 12c0 5.592 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.31-.21-2.57-.598-3.75h-.152c-3.196 0-6.1-1.248-8.25-3.286z"/>
+            </svg>
+          </div>
+          <h3 class="font-sora font-600 text-slate-900 mb-2">Security Checks</h3>
+          <p class="text-slate-500 text-sm leading-relaxed">HTTP headers, SSL validity, CSP policies, XSS vulnerabilities, and injection threat detection.</p>
+          <div class="mt-4 flex flex-wrap gap-1.5">
+            <span class="text-xs bg-red-50 text-red-600 px-2 py-0.5 rounded-full">Headers</span>
+            <span class="text-xs bg-red-50 text-red-600 px-2 py-0.5 rounded-full">SSL</span>
+            <span class="text-xs bg-red-50 text-red-600 px-2 py-0.5 rounded-full">CSP</span>
+          </div>
+        </div>
+
+        <!-- Performance -->
+        <div class="feature-card bg-white border border-slate-100 rounded-2xl p-6 shadow-sm reveal fade-up-d2">
+          <div class="w-12 h-12 bg-brand-50 rounded-xl flex items-center justify-center mb-5">
+            <svg class="w-6 h-6 text-brand-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 13.5l10.5-11.25L12 10.5h8.25L9.75 21.75 12 13.5H3.75z"/>
+            </svg>
+          </div>
+          <h3 class="font-sora font-600 text-slate-900 mb-2">Performance Reports</h3>
+          <p class="text-slate-500 text-sm leading-relaxed">Core Web Vitals, load time, TTFB, image optimization, and resource compression analysis.</p>
+          <div class="mt-4 flex flex-wrap gap-1.5">
+            <span class="text-xs bg-brand-50 text-brand-600 px-2 py-0.5 rounded-full">LCP</span>
+            <span class="text-xs bg-brand-50 text-brand-600 px-2 py-0.5 rounded-full">FID</span>
+            <span class="text-xs bg-brand-50 text-brand-600 px-2 py-0.5 rounded-full">CLS</span>
+          </div>
+        </div>
+
+        <!-- SEO -->
+        <div class="feature-card bg-white border border-slate-100 rounded-2xl p-6 shadow-sm reveal fade-up-d3">
+          <div class="w-12 h-12 bg-green-50 rounded-xl flex items-center justify-center mb-5">
+            <svg class="w-6 h-6 text-green-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 15.803 7.5 7.5 0 0016.803 15.803z"/>
+            </svg>
+          </div>
+          <h3 class="font-sora font-600 text-slate-900 mb-2">SEO Insights</h3>
+          <p class="text-slate-500 text-sm leading-relaxed">Meta tags, Open Graph, canonical URLs, structured data, sitemap, and robots.txt analysis.</p>
+          <div class="mt-4 flex flex-wrap gap-1.5">
+            <span class="text-xs bg-green-50 text-green-600 px-2 py-0.5 rounded-full">Meta</span>
+            <span class="text-xs bg-green-50 text-green-600 px-2 py-0.5 rounded-full">OG</span>
+            <span class="text-xs bg-green-50 text-green-600 px-2 py-0.5 rounded-full">Schema</span>
+          </div>
+        </div>
+
+        <!-- Conversion -->
+        <div class="feature-card bg-white border border-slate-100 rounded-2xl p-6 shadow-sm reveal fade-up-d4">
+          <div class="w-12 h-12 bg-purple-50 rounded-xl flex items-center justify-center mb-5">
+            <svg class="w-6 h-6 text-purple-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 18L9 11.25l4.306 4.307a11.95 11.95 0 015.814-5.519l2.74-1.22m0 0l-5.94-2.28m5.94 2.28l-2.28 5.941"/>
+            </svg>
+          </div>
+          <h3 class="font-sora font-600 text-slate-900 mb-2">Conversion Optimization</h3>
+          <p class="text-slate-500 text-sm leading-relaxed">Checkout flow, inventory health, product page quality, CTAs, and UX friction point detection.</p>
+          <div class="mt-4 flex flex-wrap gap-1.5">
+            <span class="text-xs bg-purple-50 text-purple-600 px-2 py-0.5 rounded-full">CRO</span>
+            <span class="text-xs bg-purple-50 text-purple-600 px-2 py-0.5 rounded-full">UX</span>
+            <span class="text-xs bg-purple-50 text-purple-600 px-2 py-0.5 rounded-full">A/B</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── Tools Section ── -->
+  <section id="tools-section" class="py-24 bg-slate-50 px-4">
+    <div class="max-w-6xl mx-auto">
+      <div class="text-center mb-16 reveal">
+        <div class="inline-flex items-center gap-2 bg-brand-50 text-brand-700 text-xs font-semibold px-3 py-1.5 rounded-full mb-4">MULTI-TOOL PLATFORM</div>
+        <h2 class="text-3xl sm:text-4xl font-sora font-700 text-slate-900 mb-4">Tools Built for Freelancers & Agencies</h2>
+        <p class="text-slate-500 text-lg max-w-2xl mx-auto">Run any analysis instantly. Get free insights or unlock the full rectification workflow for your clients.</p>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <!-- Tool 1 -->
+        <div class="bg-white border border-slate-100 rounded-2xl p-6 shadow-sm flex gap-5 reveal feature-card">
+          <div class="w-14 h-14 bg-red-500 rounded-xl flex-shrink-0 flex items-center justify-center shadow-lg shadow-red-200">
+            <svg class="w-7 h-7 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m-9.303 3.376c-.866 1.5.217 3.374 1.948 3.374h14.71c1.73 0 2.813-1.874 1.948-3.374L13.949 3.378c-.866-1.5-3.032-1.5-3.898 0L2.697 16.126zM12 15.75h.007v.008H12v-.008z"/>
+            </svg>
+          </div>
+          <div class="flex-1">
+            <h3 class="font-sora font-600 text-slate-900 mb-1">Security Header Analysis</h3>
+            <p class="text-slate-500 text-sm mb-3">Detect missing HSTS, X-Frame-Options, CSP, and other critical security headers that leave stores vulnerable.</p>
+            <button onclick="startAnalysis()" class="text-brand-600 text-sm font-semibold hover:text-brand-700 flex items-center gap-1">
+              Run Free Scan <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3"/></svg>
+            </button>
+          </div>
+        </div>
+
+        <!-- Tool 2 -->
+        <div class="bg-white border border-slate-100 rounded-2xl p-6 shadow-sm flex gap-5 reveal feature-card">
+          <div class="w-14 h-14 bg-brand-600 rounded-xl flex-shrink-0 flex items-center justify-center shadow-lg shadow-brand-200">
+            <svg class="w-7 h-7 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 13.5l10.5-11.25L12 10.5h8.25L9.75 21.75 12 13.5H3.75z"/>
+            </svg>
+          </div>
+          <div class="flex-1">
+            <h3 class="font-sora font-600 text-slate-900 mb-1">Performance & Speed Report</h3>
+            <p class="text-slate-500 text-sm mb-3">Core Web Vitals, load time benchmarking, image compression, and JavaScript bundle analysis.</p>
+            <button onclick="startAnalysis()" class="text-brand-600 text-sm font-semibold hover:text-brand-700 flex items-center gap-1">
+              Run Free Scan <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3"/></svg>
+            </button>
+          </div>
+        </div>
+
+        <!-- Tool 3 -->
+        <div class="bg-white border border-slate-100 rounded-2xl p-6 shadow-sm flex gap-5 reveal feature-card">
+          <div class="w-14 h-14 bg-green-500 rounded-xl flex-shrink-0 flex items-center justify-center shadow-lg shadow-green-200">
+            <svg class="w-7 h-7 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 15.803 7.5 7.5 0 0016.803 15.803z"/>
+            </svg>
+          </div>
+          <div class="flex-1">
+            <h3 class="font-sora font-600 text-slate-900 mb-1">SEO & Meta Check</h3>
+            <p class="text-slate-500 text-sm mb-3">Title tags, descriptions, OG images, canonical tags, and structured data markup completeness review.</p>
+            <button onclick="startAnalysis()" class="text-brand-600 text-sm font-semibold hover:text-brand-700 flex items-center gap-1">
+              Run Free Scan <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3"/></svg>
+            </button>
+          </div>
+        </div>
+
+        <!-- Tool 4 -->
+        <div class="bg-white border border-slate-100 rounded-2xl p-6 shadow-sm flex gap-5 reveal feature-card">
+          <div class="w-14 h-14 bg-purple-600 rounded-xl flex-shrink-0 flex items-center justify-center shadow-lg shadow-purple-200">
+            <svg class="w-7 h-7 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 18L9 11.25l4.306 4.307a11.95 11.95 0 015.814-5.519l2.74-1.22m0 0l-5.94-2.28m5.94 2.28l-2.28 5.941"/>
+            </svg>
+          </div>
+          <div class="flex-1">
+            <h3 class="font-sora font-600 text-slate-900 mb-1">Conversion & Inventory Tips</h3>
+            <p class="text-slate-500 text-sm mb-3">Checkout UX audit, product page scoring, inventory gap analysis, and abandoned cart flow review.</p>
+            <button onclick="startAnalysis()" class="text-brand-600 text-sm font-semibold hover:text-brand-700 flex items-center gap-1">
+              Run Free Scan <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3"/></svg>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── Pricing Section ── -->
+  <section id="pricing-section" class="py-24 bg-white px-4">
+    <div class="max-w-6xl mx-auto">
+      <div class="text-center mb-16 reveal">
+        <div class="inline-flex items-center gap-2 bg-brand-50 text-brand-700 text-xs font-semibold px-3 py-1.5 rounded-full mb-4">PREMIUM PACKAGES</div>
+        <h2 class="text-3xl sm:text-4xl font-sora font-700 text-slate-900 mb-4">Professional Fix Packages</h2>
+        <p class="text-slate-500 text-lg max-w-2xl mx-auto">Human experts apply every fix. Choose your package and our team handles everything within your SLA.</p>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-6 max-w-5xl mx-auto">
+        <!-- Basic -->
+        <div class="bg-white border-2 border-slate-200 rounded-2xl p-7 reveal feature-card cursor-pointer" onclick="openModal('basic')">
+          <div class="mb-6">
+            <div class="text-xs font-semibold text-slate-400 uppercase tracking-wider mb-2">Basic</div>
+            <div class="flex items-end gap-1 mb-1"><span class="text-4xl font-sora font-800 text-slate-900">$99</span></div>
+            <p class="text-slate-500 text-sm">Per store, one-time fix</p>
+          </div>
+          <ul class="space-y-3 mb-7">
+            <li class="flex items-start gap-2 text-sm text-slate-600"><svg class="w-4 h-4 text-green-500 flex-shrink-0 mt-0.5" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M16.704 4.153a.75.75 0 01.143 1.052l-8 10.5a.75.75 0 01-1.127.075l-4.5-4.5a.75.75 0 011.06-1.06l3.894 3.893 7.48-9.817a.75.75 0 011.05-.143z" clip-rule="evenodd"/></svg> Core security & performance fixes</li>
+            <li class="flex items-start gap-2 text-sm text-slate-600"><svg class="w-4 h-4 text-green-500 flex-shrink-0 mt-0.5" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M16.704 4.153a.75.75 0 01.143 1.052l-8 10.5a.75.75 0 01-1.127.075l-4.5-4.5a.75.75 0 011.06-1.06l3.894 3.893 7.48-9.817a.75.75 0 011.05-.143z" clip-rule="evenodd"/></svg> 1-day turnaround guarantee</li>
+            <li class="flex items-start gap-2 text-sm text-slate-600"><svg class="w-4 h-4 text-green-500 flex-shrink-0 mt-0.5" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M16.704 4.153a.75.75 0 01.143 1.052l-8 10.5a.75.75 0 01-1.127.075l-4.5-4.5a.75.75 0 011.06-1.06l3.894 3.893 7.48-9.817a.75.75 0 011.05-.143z" clip-rule="evenodd"/></svg> Email support</li>
+            <li class="flex items-start gap-2 text-sm text-slate-600"><svg class="w-4 h-4 text-green-500 flex-shrink-0 mt-0.5" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M16.704 4.153a.75.75 0 01.143 1.052l-8 10.5a.75.75 0 01-1.127.075l-4.5-4.5a.75.75 0 011.06-1.06l3.894 3.893 7.48-9.817a.75.75 0 011.05-.143z" clip-rule="evenodd"/></svg> 30-day warranty</li>
+          </ul>
+          <button onclick="event.stopPropagation();openModal('basic')" class="w-full border-2 border-brand-600 text-brand-600 hover:bg-brand-600 hover:text-white font-semibold py-3 rounded-xl transition-all text-sm">Get Basic</button>
+        </div>
+
+        <!-- Pro – Most Popular -->
+        <div class="bg-brand-600 rounded-2xl p-7 reveal feature-card relative cursor-pointer shadow-2xl shadow-brand-200" onclick="openModal('pro')">
+          <div class="absolute -top-3.5 left-1/2 -translate-x-1/2 bg-amber-400 text-amber-900 text-xs font-bold px-4 py-1 rounded-full shadow-md">⭐ Most Popular</div>
+          <div class="mb-6">
+            <div class="text-xs font-semibold text-blue-200 uppercase tracking-wider mb-2">Pro</div>
+            <div class="flex items-end gap-1 mb-1"><span class="text-4xl font-sora font-800 text-white">$199</span></div>
+            <p class="text-blue-200 text-sm">Per store, one-time fix</p>
+          </div>
+          <ul class="space-y-3 mb-7">
+            <li class="flex items-start gap-2 text-sm text-blue-100"><svg class="w-4 h-4 text-blue-200 flex-shrink-0 mt-0.5" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M16.704 4.153a.75.75 0 01.143 1.052l-8 10.5a.75.75 0 01-1.127.075l-4.5-4.5a.75.75 0 011.06-1.06l3.894 3.893 7.48-9.817a.75.75 0 011.05-.143z" clip-rule="evenodd"/></svg> Advanced security & SEO fixes</li>
+            <li class="flex items-start gap-2 text-sm text-blue-100"><svg class="w-4 h-4 text-blue-200 flex-shrink-0 mt-0.5" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M16.704 4.153a.75.75 0 01.143 1.052l-8 10.5a.75.75 0 01-1.127.075l-4.5-4.5a.75.75 0 011.06-1.06l3.894 3.893 7.48-9.817a.75.75 0 011.05-.143z" clip-rule="evenodd"/></svg> Same-day turnaround</li>
+            <li class="flex items-start gap-2 text-sm text-blue-100"><svg class="w-4 h-4 text-blue-200 flex-shrink-0 mt-0.5" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M16.704 4.153a.75.75 0 01.143 1.052l-8 10.5a.75.75 0 01-1.127.075l-4.5-4.5a.75.75 0 011.06-1.06l3.894 3.893 7.48-9.817a.75.75 0 011.05-.143z" clip-rule="evenodd"/></svg> 24/7 priority support</li>
+            <li class="flex items-start gap-2 text-sm text-blue-100"><svg class="w-4 h-4 text-blue-200 flex-shrink-0 mt-0.5" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M16.704 4.153a.75.75 0 01.143 1.052l-8 10.5a.75.75 0 01-1.127.075l-4.5-4.5a.75.75 0 011.06-1.06l3.894 3.893 7.48-9.817a.75.75 0 011.05-.143z" clip-rule="evenodd"/></svg> 90-day warranty</li>
+            <li class="flex items-start gap-2 text-sm text-blue-100"><svg class="w-4 h-4 text-blue-200 flex-shrink-0 mt-0.5" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M16.704 4.153a.75.75 0 01.143 1.052l-8 10.5a.75.75 0 01-1.127.075l-4.5-4.5a.75.75 0 011.06-1.06l3.894 3.893 7.48-9.817a.75.75 0 011.05-.143z" clip-rule="evenodd"/></svg> Performance optimization</li>
+          </ul>
+          <button onclick="event.stopPropagation();openModal('pro')" class="w-full bg-white text-brand-700 hover:bg-blue-50 font-semibold py-3 rounded-xl transition-all text-sm shadow-lg">Get Pro</button>
+        </div>
+
+        <!-- Enterprise -->
+        <div class="bg-white border-2 border-slate-200 rounded-2xl p-7 reveal feature-card cursor-pointer" onclick="openModal('enterprise')">
+          <div class="mb-6">
+            <div class="text-xs font-semibold text-slate-400 uppercase tracking-wider mb-2">Enterprise</div>
+            <div class="flex items-end gap-1 mb-1"><span class="text-4xl font-sora font-800 text-slate-900">$399</span></div>
+            <p class="text-slate-500 text-sm">Per store, one-time fix</p>
+          </div>
+          <ul class="space-y-3 mb-7">
+            <li class="flex items-start gap-2 text-sm text-slate-600"><svg class="w-4 h-4 text-green-500 flex-shrink-0 mt-0.5" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M16.704 4.153a.75.75 0 01.143 1.052l-8 10.5a.75.75 0 01-1.127.075l-4.5-4.5a.75.75 0 011.06-1.06l3.894 3.893 7.48-9.817a.75.75 0 011.05-.143z" clip-rule="evenodd"/></svg> Full-suite fixes (all tools)</li>
+            <li class="flex items-start gap-2 text-sm text-slate-600"><svg class="w-4 h-4 text-green-500 flex-shrink-0 mt-0.5" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M16.704 4.153a.75.75 0 01.143 1.052l-8 10.5a.75.75 0 01-1.127.075l-4.5-4.5a.75.75 0 011.06-1.06l3.894 3.893 7.48-9.817a.75.75 0 011.05-.143z" clip-rule="evenodd"/></svg> Lifetime warranty</li>
+            <li class="flex items-start gap-2 text-sm text-slate-600"><svg class="w-4 h-4 text-green-500 flex-shrink-0 mt-0.5" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M16.704 4.153a.75.75 0 01.143 1.052l-8 10.5a.75.75 0 01-1.127.075l-4.5-4.5a.75.75 0 011.06-1.06l3.894 3.893 7.48-9.817a.75.75 0 011.05-.143z" clip-rule="evenodd"/></svg> Dedicated account manager</li>
+            <li class="flex items-start gap-2 text-sm text-slate-600"><svg class="w-4 h-4 text-green-500 flex-shrink-0 mt-0.5" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M16.704 4.153a.75.75 0 01.143 1.052l-8 10.5a.75.75 0 01-1.127.075l-4.5-4.5a.75.75 0 011.06-1.06l3.894 3.893 7.48-9.817a.75.75 0 011.05-.143z" clip-rule="evenodd"/></svg> Monthly audit reports</li>
+            <li class="flex items-start gap-2 text-sm text-slate-600"><svg class="w-4 h-4 text-green-500 flex-shrink-0 mt-0.5" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M16.704 4.153a.75.75 0 01.143 1.052l-8 10.5a.75.75 0 01-1.127.075l-4.5-4.5a.75.75 0 011.06-1.06l3.894 3.893 7.48-9.817a.75.75 0 011.05-.143z" clip-rule="evenodd"/></svg> Priority phone support</li>
+          </ul>
+          <button onclick="event.stopPropagation();openModal('enterprise')" class="w-full border-2 border-brand-600 text-brand-600 hover:bg-brand-600 hover:text-white font-semibold py-3 rounded-xl transition-all text-sm">Get Enterprise</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── Trust Section ── -->
+  <section class="py-20 bg-slate-900 px-4">
+    <div class="max-w-6xl mx-auto">
+      <div class="text-center mb-14 reveal">
+        <h2 class="text-3xl font-sora font-700 text-white mb-3">Trusted by Merchants Worldwide</h2>
+        <p class="text-slate-400 text-lg">Our track record speaks for itself.</p>
+      </div>
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-8 max-w-3xl mx-auto">
+        <div class="text-center reveal">
+          <div class="text-5xl font-sora font-800 text-white mb-2 count-num" data-target="1000">0</div>
+          <div class="text-brand-300 font-semibold mb-1">Websites Protected</div>
+          <div class="text-slate-500 text-sm">Across 47 countries</div>
+        </div>
+        <div class="text-center reveal">
+          <div class="text-5xl font-sora font-800 text-white mb-2">99.9<span class="text-3xl">%</span></div>
+          <div class="text-brand-300 font-semibold mb-1">Success Rate</div>
+          <div class="text-slate-500 text-sm">Issues resolved on first pass</div>
+        </div>
+        <div class="text-center reveal">
+          <div class="text-5xl font-sora font-800 text-white mb-2">24/7</div>
+          <div class="text-brand-300 font-semibold mb-1">Support Available</div>
+          <div class="text-slate-500 text-sm">Average response: 4 minutes</div>
+        </div>
+      </div>
+
+      <!-- Trust badges -->
+      <div class="mt-16 pt-10 border-t border-slate-700 flex flex-wrap justify-center gap-8 reveal">
+        <div class="flex items-center gap-2 text-slate-400 text-sm">
+          <svg class="w-5 h-5 text-green-400" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 1a4.5 4.5 0 00-4.5 4.5V9H5a2 2 0 00-2 2v6a2 2 0 002 2h10a2 2 0 002-2v-6a2 2 0 00-2-2h-.5V5.5A4.5 4.5 0 0010 1zm3 8V5.5a3 3 0 10-6 0V9h6z" clip-rule="evenodd"/></svg>
+          SSL Encrypted
+        </div>
+        <div class="flex items-center gap-2 text-slate-400 text-sm">
+          <svg class="w-5 h-5 text-brand-400" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z" clip-rule="evenodd"/></svg>
+          Certified Security Partner
+        </div>
+        <div class="flex items-center gap-2 text-slate-400 text-sm">
+          <svg class="w-5 h-5 text-amber-400" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10.868 2.884c-.321-.772-1.415-.772-1.736 0l-1.83 4.401-4.753.381c-.833.067-1.171 1.107-.536 1.651l3.62 3.102-1.106 4.637c-.194.813.691 1.456 1.405 1.02L10 15.591l4.069 2.485c.713.436 1.598-.207 1.404-1.02l-1.106-4.637 3.62-3.102c.635-.544.297-1.584-.536-1.65l-4.752-.382-1.831-4.401z" clip-rule="evenodd"/></svg>
+          4.9/5 Client Rating
+        </div>
+        <div class="flex items-center gap-2 text-slate-400 text-sm">
+          <svg class="w-5 h-5 text-purple-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19.128a9.38 9.38 0 002.625.372 9.337 9.337 0 004.121-.952 4.125 4.125 0 00-7.533-2.493M15 19.128v-.003c0-1.113-.285-2.16-.786-3.07M15 19.128v.106A12.318 12.318 0 018.624 21c-2.331 0-4.512-.645-6.374-1.766l-.001-.109a6.375 6.375 0 0111.964-3.07M12 6.375a3.375 3.375 0 11-6.75 0 3.375 3.375 0 016.75 0zm8.25 2.25a2.625 2.625 0 11-5.25 0 2.625 2.625 0 015.25 0z"/></svg>
+          500+ Agency Partners
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── CTA Banner ── -->
+  <section class="py-20 bg-gradient-to-br from-brand-600 to-brand-800 px-4 relative overflow-hidden">
+    <div class="absolute inset-0 grid-overlay opacity-30"></div>
+    <div class="max-w-3xl mx-auto text-center relative z-10 reveal">
+      <h2 class="text-3xl sm:text-4xl font-sora font-700 text-white mb-5">Ready to Fix Your Store?</h2>
+      <p class="text-blue-200 text-lg mb-8">Start with a free scan, then let our experts handle every fix — fast, guaranteed, and professionally delivered.</p>
+      <div class="flex flex-col sm:flex-row gap-3 justify-center">
+        <button onclick="document.getElementById('heroUrl').scrollIntoView({behavior:'smooth'})" class="bg-white text-brand-700 hover:bg-blue-50 font-semibold px-8 py-4 rounded-xl transition-all shadow-lg text-sm">Run Free Scan →</button>
+        <button onclick="openModal('pro')" class="bg-brand-500 hover:bg-brand-400 text-white font-semibold px-8 py-4 rounded-xl transition-all border border-brand-400 text-sm">Unlock Premium Fix</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── Footer ── -->
+  <footer class="bg-slate-900 border-t border-slate-800 py-12 px-4">
+    <div class="max-w-6xl mx-auto">
+      <div class="flex flex-col md:flex-row justify-between items-start gap-8 mb-10">
+        <div class="max-w-xs">
+          <div class="flex items-center gap-2.5 mb-4">
+            <div class="w-8 h-8 bg-brand-600 rounded-lg flex items-center justify-center">
+              <svg class="w-4 h-4 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75m-3-7.036A11.959 11.959 0 013.598 6 11.955 11.955 0 003 12c0 5.592 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.31-.21-2.57-.598-3.75h-.152c-3.196 0-6.1-1.248-8.25-3.286z"/></svg>
+            </div>
+            <span class="font-sora font-700 text-white text-lg">StoreFix Co.</span>
+          </div>
+          <p class="text-slate-500 text-sm leading-relaxed">Professional store security, performance, and optimization services for Shopify merchants and agencies.</p>
+        </div>
+        <div class="grid grid-cols-2 sm:grid-cols-3 gap-8 text-sm">
+          <div>
+            <div class="text-slate-300 font-semibold mb-3">Platform</div>
+            <ul class="space-y-2 text-slate-500">
+              <li><a href="#features-section" class="hover:text-slate-300 transition-colors">Features</a></li>
+              <li><a href="#tools-section" class="hover:text-slate-300 transition-colors">Tools</a></li>
+              <li><a href="#pricing-section" class="hover:text-slate-300 transition-colors">Pricing</a></li>
+              <li><button onclick="startAnalysis()" class="hover:text-slate-300 transition-colors">Free Scan</button></li>
+            </ul>
+          </div>
+          <div>
+            <div class="text-slate-300 font-semibold mb-3">Support</div>
+            <ul class="space-y-2 text-slate-500">
+              <li><a href="#" class="hover:text-slate-300 transition-colors">Help Center</a></li>
+              <li><a href="#" class="hover:text-slate-300 transition-colors">Contact Us</a></li>
+              <li><a href="#" class="hover:text-slate-300 transition-colors">Status Page</a></li>
+            </ul>
+          </div>
+          <div>
+            <div class="text-slate-300 font-semibold mb-3">Legal</div>
+            <ul class="space-y-2 text-slate-500">
+              <li><a href="#" class="hover:text-slate-300 transition-colors">Privacy Policy</a></li>
+              <li><a href="#" class="hover:text-slate-300 transition-colors">Terms of Service</a></li>
+              <li><a href="#" class="hover:text-slate-300 transition-colors">Explore More</a></li>
+            </ul>
+          </div>
+        </div>
+      </div>
+      <div class="border-t border-slate-800 pt-6 flex flex-col sm:flex-row justify-between items-center gap-3">
+        <p class="text-slate-600 text-xs">© 2026 StoreFix Co. All rights reserved. | Certified Security Partner</p>
+        <p class="text-slate-700 text-xs">Made with ❤️ by the StoreFix Team</p>
+      </div>
+    </div>
+  </footer>
+</div>
+
+
+<!-- ════════════════════════════════════════════════
+     PAGE 2 – SCAN LOADING
+════════════════════════════════════════════════ -->
+<div id="page-scanning" class="page">
+  <div class="min-h-screen bg-slate-900 flex items-center justify-center px-4">
+    <div class="max-w-lg w-full text-center">
+      <!-- Animated scanner visual -->
+      <div class="relative w-48 h-48 mx-auto mb-10">
+        <div class="absolute inset-0 border-2 border-brand-700 rounded-2xl overflow-hidden">
+          <div class="scan-line"></div>
+          <div class="w-full h-full bg-slate-800 flex items-center justify-center">
+            <svg class="w-16 h-16 text-brand-600 opacity-60" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 16.875h3.375m0 0h3.375m-3.375 0V13.5m0 3.375v3.375M6 10.5h2.25a2.25 2.25 0 002.25-2.25V6a2.25 2.25 0 00-2.25-2.25H6A2.25 2.25 0 003.75 6v2.25A2.25 2.25 0 006 10.5zm0 9.75h2.25A2.25 2.25 0 0010.5 18v-2.25a2.25 2.25 0 00-2.25-2.25H6a2.25 2.25 0 00-2.25 2.25V18A2.25 2.25 0 006 20.25zm9.75-9.75H18a2.25 2.25 0 002.25-2.25V6A2.25 2.25 0 0018 3.75h-2.25A2.25 2.25 0 0013.5 6v2.25a2.25 2.25 0 002.25 2.25z"/>
+            </svg>
+          </div>
+        </div>
+        <!-- Corner accents -->
+        <div class="absolute top-0 left-0 w-4 h-4 border-t-2 border-l-2 border-brand-400 rounded-tl-lg"></div>
+        <div class="absolute top-0 right-0 w-4 h-4 border-t-2 border-r-2 border-brand-400 rounded-tr-lg"></div>
+        <div class="absolute bottom-0 left-0 w-4 h-4 border-b-2 border-l-2 border-brand-400 rounded-bl-lg"></div>
+        <div class="absolute bottom-0 right-0 w-4 h-4 border-b-2 border-r-2 border-brand-400 rounded-br-lg"></div>
+      </div>
+
+      <h2 class="text-2xl font-sora font-700 text-white mb-2">Scanning Your Store</h2>
+      <p id="scanUrl" class="text-brand-400 text-sm mb-8 font-mono"></p>
+
+      <!-- Check list -->
+      <div class="text-left space-y-3 max-w-sm mx-auto mb-8" id="checkList">
+        <div class="check-item flex items-center gap-3 text-slate-500 text-sm" data-delay="0">
+          <div class="w-5 h-5 border border-slate-700 rounded-full flex-shrink-0 check-circle"></div>
+          <span>Security headers &amp; SSL validation</span>
+        </div>
+        <div class="check-item flex items-center gap-3 text-slate-500 text-sm" data-delay="1200">
+          <div class="w-5 h-5 border border-slate-700 rounded-full flex-shrink-0 check-circle"></div>
+          <span>Performance &amp; Core Web Vitals</span>
+        </div>
+        <div class="check-item flex items-center gap-3 text-slate-500 text-sm" data-delay="2400">
+          <div class="w-5 h-5 border border-slate-700 rounded-full flex-shrink-0 check-circle"></div>
+          <span>SEO &amp; meta tag analysis</span>
+        </div>
+        <div class="check-item flex items-center gap-3 text-slate-500 text-sm" data-delay="3600">
+          <div class="w-5 h-5 border border-slate-700 rounded-full flex-shrink-0 check-circle"></div>
+          <span>Conversion &amp; inventory audit</span>
+        </div>
+      </div>
+
+      <!-- Progress bar -->
+      <div class="bg-slate-800 rounded-full h-2 overflow-hidden max-w-sm mx-auto">
+        <div id="scanProgress" class="h-full bg-gradient-to-r from-brand-600 to-brand-400 rounded-full transition-all duration-300" style="width:0%"></div>
+      </div>
+      <p id="scanPercent" class="text-slate-500 text-xs mt-2">0%</p>
+    </div>
+  </div>
+</div>
+
+
+<!-- ════════════════════════════════════════════════
+     PAGE 3 – REPORT DASHBOARD
+════════════════════════════════════════════════ -->
+<div id="page-report" class="page">
+  <div class="min-h-screen bg-slate-50">
+
+    <!-- Report Header -->
+    <div class="bg-white border-b border-slate-200 sticky top-0 z-40">
+      <div class="max-w-7xl mx-auto px-4 py-3 flex items-center justify-between">
+        <div class="flex items-center gap-3">
+          <button onclick="showPage('home')" class="text-slate-400 hover:text-slate-600 p-1.5 rounded-lg hover:bg-slate-100 transition-all">
+            <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M10.5 19.5L3 12m0 0l7.5-7.5M3 12h18"/></svg>
+          </button>
+          <div>
+            <div class="text-xs text-slate-400 font-medium">Analysis Report for</div>
+            <div id="reportUrlDisplay" class="text-sm font-semibold text-slate-800 font-mono"></div>
+          </div>
+        </div>
+        <div class="flex items-center gap-3">
+          <span class="text-xs text-slate-400 hidden sm:block">Generated just now</span>
+          <button onclick="openModal('pro')" class="bg-brand-600 hover:bg-brand-700 text-white text-sm font-semibold px-5 py-2 rounded-lg transition-all shadow-sm flex items-center gap-2">
+            <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+            Unlock Rectification Tool
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div class="max-w-7xl mx-auto px-4 py-8">
+
+      <!-- Overall Score -->
+      <div class="grid grid-cols-1 lg:grid-cols-4 gap-6 mb-8">
+        <!-- Big score -->
+        <div class="lg:col-span-1 bg-white border border-slate-200 rounded-2xl p-6 flex flex-col items-center justify-center shadow-sm">
+          <div class="text-xs font-semibold text-slate-400 uppercase tracking-wider mb-4">Overall Score</div>
+          <div class="relative">
+            <svg class="w-28 h-28 -rotate-90" viewBox="0 0 100 100">
+              <circle cx="50" cy="50" r="40" fill="none" stroke="#e2e8f0" stroke-width="10"/>
+              <circle class="progress-ring" id="overallRing" cx="50" cy="50" r="40" fill="none" stroke="#2563eb" stroke-width="10" stroke-linecap="round" stroke-dasharray="251.2" stroke-dashoffset="251.2"/>
+            </svg>
+            <div class="absolute inset-0 flex items-center justify-center">
+              <span id="overallScore" class="text-3xl font-sora font-800 text-slate-900">0</span>
+            </div>
+          </div>
+          <div class="text-sm text-slate-500 mt-3">out of 100</div>
+          <div id="scoreLabel" class="mt-2 text-xs font-semibold px-3 py-1 rounded-full bg-amber-100 text-amber-700">Needs Work</div>
+        </div>
+
+        <!-- Mini scores -->
+        <div class="lg:col-span-3 grid grid-cols-2 sm:grid-cols-4 gap-4">
+          <div class="bg-white border border-slate-200 rounded-xl p-4 shadow-sm text-center">
+            <div class="w-10 h-10 bg-red-50 rounded-lg flex items-center justify-center mx-auto mb-2">
+              <svg class="w-5 h-5 text-red-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75m-3-7.036A11.959 11.959 0 013.598 6 11.955 11.955 0 003 12c0 5.592 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.31-.21-2.57-.598-3.75h-.152c-3.196 0-6.1-1.248-8.25-3.286z"/></svg>
+            </div>
+            <div class="text-2xl font-sora font-700 text-slate-900" id="secScore">52</div>
+            <div class="text-xs text-slate-500 mt-0.5">Security</div>
+            <div class="mt-2 h-1.5 bg-slate-100 rounded-full overflow-hidden"><div class="h-full bg-red-400 metric-bar" style="--w:52%" id="secBar"></div></div>
+          </div>
+          <div class="bg-white border border-slate-200 rounded-xl p-4 shadow-sm text-center">
+            <div class="w-10 h-10 bg-brand-50 rounded-lg flex items-center justify-center mx-auto mb-2">
+              <svg class="w-5 h-5 text-brand-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M3.75 13.5l10.5-11.25L12 10.5h8.25L9.75 21.75 12 13.5H3.75z"/></svg>
+            </div>
+            <div class="text-2xl font-sora font-700 text-slate-900" id="perfScore">68</div>
+            <div class="text-xs text-slate-500 mt-0.5">Performance</div>
+            <div class="mt-2 h-1.5 bg-slate-100 rounded-full overflow-hidden"><div class="h-full bg-brand-500 metric-bar" style="--w:68%" id="perfBar"></div></div>
+          </div>
+          <div class="bg-white border border-slate-200 rounded-xl p-4 shadow-sm text-center">
+            <div class="w-10 h-10 bg-green-50 rounded-lg flex items-center justify-center mx-auto mb-2">
+              <svg class="w-5 h-5 text-green-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 15.803 7.5 7.5 0 0016.803 15.803z"/></svg>
+            </div>
+            <div class="text-2xl font-sora font-700 text-slate-900" id="seoScore">74</div>
+            <div class="text-xs text-slate-500 mt-0.5">SEO</div>
+            <div class="mt-2 h-1.5 bg-slate-100 rounded-full overflow-hidden"><div class="h-full bg-green-500 metric-bar" style="--w:74%" id="seoBar"></div></div>
+          </div>
+          <div class="bg-white border border-slate-200 rounded-xl p-4 shadow-sm text-center">
+            <div class="w-10 h-10 bg-purple-50 rounded-lg flex items-center justify-center mx-auto mb-2">
+              <svg class="w-5 h-5 text-purple-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M2.25 18L9 11.25l4.306 4.307a11.95 11.95 0 015.814-5.519l2.74-1.22m0 0l-5.94-2.28m5.94 2.28l-2.28 5.941"/></svg>
+            </div>
+            <div class="text-2xl font-sora font-700 text-slate-900" id="cvrScore">61</div>
+            <div class="text-xs text-slate-500 mt-0.5">Conversion</div>
+            <div class="mt-2 h-1.5 bg-slate-100 rounded-full overflow-hidden"><div class="h-full bg-purple-500 metric-bar" style="--w:61%" id="cvrBar"></div></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tabs -->
+      <div class="bg-white border border-slate-200 rounded-2xl shadow-sm overflow-hidden">
+        <div class="border-b border-slate-200 px-6 flex gap-6 overflow-x-auto">
+          <button class="tab-btn active py-4 text-sm font-semibold text-slate-600 whitespace-nowrap" onclick="switchTab(this,'tab-security')">🔒 Security</button>
+          <button class="tab-btn py-4 text-sm font-semibold text-slate-500 whitespace-nowrap" onclick="switchTab(this,'tab-performance')">⚡ Performance</button>
+          <button class="tab-btn py-4 text-sm font-semibold text-slate-500 whitespace-nowrap" onclick="switchTab(this,'tab-seo')">🔍 SEO</button>
+          <button class="tab-btn py-4 text-sm font-semibold text-slate-500 whitespace-nowrap" onclick="switchTab(this,'tab-conversion')">📈 Conversion</button>
+        </div>
+
+        <!-- Security Tab -->
+        <div id="tab-security" class="tab-content p-6">
+          <div class="flex items-center justify-between mb-6">
+            <h3 class="font-sora font-600 text-slate-900">Security Header Analysis</h3>
+            <span class="text-xs bg-red-50 text-red-600 font-semibold px-3 py-1 rounded-full">3 Issues Found</span>
+          </div>
+          <div class="space-y-3">
+            <div class="flex items-start gap-3 p-4 bg-green-50 border border-green-200 rounded-xl">
+              <svg class="w-5 h-5 text-green-500 flex-shrink-0 mt-0.5" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M16.704 4.153a.75.75 0 01.143 1.052l-8 10.5a.75.75 0 01-1.127.075l-4.5-4.5a.75.75 0 011.06-1.06l3.894 3.893 7.48-9.817a.75.75 0 011.05-.143z" clip-rule="evenodd"/></svg>
+              <div>
+                <div class="font-semibold text-slate-800 text-sm">HTTPS / SSL Certificate</div>
+                <div class="text-green-700 text-xs mt-0.5">Valid SSL certificate detected. Expires in 287 days.</div>
+              </div>
+              <span class="ml-auto text-xs font-semibold text-green-600 bg-green-100 px-2 py-0.5 rounded-full flex-shrink-0">PASS</span>
+            </div>
+            <div class="flex items-start gap-3 p-4 bg-red-50 border border-red-200 rounded-xl">
+              <svg class="w-5 h-5 text-red-500 flex-shrink-0 mt-0.5" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-8-5a.75.75 0 01.75.75v4.5a.75.75 0 01-1.5 0v-4.5A.75.75 0 0110 5zm0 10a1 1 0 100-2 1 1 0 000 2z" clip-rule="evenodd"/></svg>
+              <div>
+                <div class="font-semibold text-slate-800 text-sm">Content-Security-Policy (CSP)</div>
+                <div class="text-red-700 text-xs mt-0.5">Missing. Your store is vulnerable to XSS attacks.</div>
+              </div>
+              <span class="ml-auto text-xs font-semibold text-red-600 bg-red-100 px-2 py-0.5 rounded-full flex-shrink-0">FAIL</span>
+            </div>
+            <div class="flex items-start gap-3 p-4 bg-amber-50 border border-amber-200 rounded-xl">
+              <svg class="w-5 h-5 text-amber-500 flex-shrink-0 mt-0.5" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M8.485 2.495c.673-1.167 2.357-1.167 3.03 0l6.28 10.875c.673 1.167-.17 2.625-1.516 2.625H3.72c-1.347 0-2.189-1.458-1.515-2.625L8.485 2.495zM10 5a.75.75 0 01.75.75v3.5a.75.75 0 01-1.5 0v-3.5A.75.75 0 0110 5zm0 9a1 1 0 100-2 1 1 0 000 2z" clip-rule="evenodd"/></svg>
+              <div>
+                <div class="font-semibold text-slate-800 text-sm">HSTS (HTTP Strict Transport Security)</div>
+                <div class="text-amber-700 text-xs mt-0.5">Header present but max-age is too short (86400). Recommend 31536000+.</div>
+              </div>
+              <span class="ml-auto text-xs font-semibold text-amber-700 bg-amber-100 px-2 py-0.5 rounded-full flex-shrink-0">WARN</span>
+            </div>
+            <div class="flex items-start gap-3 p-4 bg-green-50 border border-green-200 rounded-xl">
+              <svg class="w-5 h-5 text-green-500 flex-shrink-0 mt-0.5" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M16.704 4.153a.75.75 0 01.143 1.052l-8 10.5a.75.75 0 01-1.127.075l-4.5-4.5a.75.75 0 011.06-1.06l3.894 3.893 7.48-9.817a.75.75 0 011.05-.143z" clip-rule="evenodd"/></svg>
+              <div>
+                <div class="font-semibold text-slate-800 text-sm">X-Content-Type-Options</div>
+                <div class="text-green-700 text-xs mt-0.5">Correctly set to nosniff.</div>
+              </div>
+              <span class="ml-auto text-xs font-semibold text-green-600 bg-green-100 px-2 py-0.5 rounded-full flex-shrink-0">PASS</span>
+            </div>
+
+            <!-- Premium lock overlay -->
+            <div class="relative p-4 rounded-xl border-2 border-dashed border-slate-200 bg-slate-50 overflow-hidden">
+              <div class="filter blur-sm pointer-events-none space-y-2">
+                <div class="flex items-center gap-3"><div class="w-5 h-5 bg-slate-300 rounded-full"></div><div class="h-4 bg-slate-200 rounded w-48"></div><div class="ml-auto h-4 bg-slate-200 rounded w-16"></div></div>
+                <div class="flex items-center gap-3"><div class="w-5 h-5 bg-slate-300 rounded-full"></div><div class="h-4 bg-slate-200 rounded w-36"></div><div class="ml-auto h-4 bg-slate-200 rounded w-16"></div></div>
+              </div>
+              <div class="absolute inset-0 flex items-center justify-center">
+                <button onclick="openModal('pro')" class="bg-brand-600 hover:bg-brand-700 text-white text-sm font-semibold px-5 py-2.5 rounded-xl shadow-lg flex items-center gap-2 transition-all">
+                  <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M16.5 10.5V6.75a4.5 4.5 0 10-9 0v3.75m-.75 11.25h10.5a2.25 2.25 0 002.25-2.25v-6.75a2.25 2.25 0 00-2.25-2.25H6.75a2.25 2.25 0 00-2.25 2.25v6.75a2.25 2.25 0 002.25 2.25z"/></svg>
+                  Unlock 4 More Checks
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Performance Tab -->
+        <div id="tab-performance" class="tab-content p-6 hidden">
+          <div class="flex items-center justify-between mb-6">
+            <h3 class="font-sora font-600 text-slate-900">Performance Metrics</h3>
+            <span class="text-xs bg-amber-50 text-amber-700 font-semibold px-3 py-1 rounded-full">Needs Improvement</span>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-6">
+            <div class="bg-slate-50 rounded-xl p-4 text-center">
+              <div class="text-xs text-slate-500 mb-1">LCP</div>
+              <div class="text-2xl font-sora font-700 text-amber-600">3.8s</div>
+              <div class="text-xs text-slate-400 mt-1">Target: &lt;2.5s</div>
+              <div class="mt-2 h-1.5 bg-slate-200 rounded-full"><div class="h-full bg-amber-400 rounded-full" style="width:60%"></div></div>
+            </div>
+            <div class="bg-slate-50 rounded-xl p-4 text-center">
+              <div class="text-xs text-slate-500 mb-1">FID</div>
+              <div class="text-2xl font-sora font-700 text-green-600">48ms</div>
+              <div class="text-xs text-slate-400 mt-1">Target: &lt;100ms</div>
+              <div class="mt-2 h-1.5 bg-slate-200 rounded-full"><div class="h-full bg-green-400 rounded-full" style="width:85%"></div></div>
+            </div>
+            <div class="bg-slate-50 rounded-xl p-4 text-center">
+              <div class="text-xs text-slate-500 mb-1">CLS</div>
+              <div class="text-2xl font-sora font-700 text-red-600">0.24</div>
+              <div class="text-xs text-slate-400 mt-1">Target: &lt;0.1</div>
+              <div class="mt-2 h-1.5 bg-slate-200 rounded-full"><div class="h-full bg-red-400 rounded-full" style="width:35%"></div></div>
+            </div>
+          </div>
+          <div class="space-y-3">
+            <div class="flex items-center justify-between p-4 bg-amber-50 border border-amber-200 rounded-xl">
+              <div><div class="font-semibold text-sm text-slate-800">Unoptimized images detected</div><div class="text-xs text-amber-700 mt-0.5">14 images could save 2.1MB with compression</div></div>
+              <span class="text-xs font-semibold text-amber-700 bg-amber-100 px-2 py-0.5 rounded-full">High Impact</span>
+            </div>
+            <div class="flex items-center justify-between p-4 bg-amber-50 border border-amber-200 rounded-xl">
+              <div><div class="font-semibold text-sm text-slate-800">Render-blocking JavaScript</div><div class="text-xs text-amber-700 mt-0.5">3 scripts delay page render by ~840ms</div></div>
+              <span class="text-xs font-semibold text-amber-700 bg-amber-100 px-2 py-0.5 rounded-full">Medium Impact</span>
+            </div>
+          </div>
+          <div class="relative p-4 rounded-xl border-2 border-dashed border-slate-200 bg-slate-50 overflow-hidden mt-3">
+            <div class="filter blur-sm pointer-events-none h-16 bg-slate-100 rounded-lg"></div>
+            <div class="absolute inset-0 flex items-center justify-center">
+              <button onclick="openModal('pro')" class="bg-brand-600 hover:bg-brand-700 text-white text-sm font-semibold px-5 py-2.5 rounded-xl shadow-lg flex items-center gap-2">
+                <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M16.5 10.5V6.75a4.5 4.5 0 10-9 0v3.75m-.75 11.25h10.5a2.25 2.25 0 002.25-2.25v-6.75a2.25 2.25 0 00-2.25-2.25H6.75a2.25 2.25 0 00-2.25 2.25v6.75a2.25 2.25 0 002.25 2.25z"/></svg>
+                Unlock Full Performance Report
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- SEO Tab -->
+        <div id="tab-seo" class="tab-content p-6 hidden">
+          <div class="flex items-center justify-between mb-6">
+            <h3 class="font-sora font-600 text-slate-900">SEO & Meta Analysis</h3>
+            <span class="text-xs bg-green-50 text-green-700 font-semibold px-3 py-1 rounded-full">Good — 2 Issues</span>
+          </div>
+          <div class="space-y-3">
+            <div class="p-4 bg-green-50 border border-green-200 rounded-xl flex items-start justify-between gap-3">
+              <div><div class="font-semibold text-sm text-slate-800">Title Tag</div><div class="text-xs text-green-700 mt-0.5">"Your Store Name – Premium Products" · 42 chars ✓</div></div>
+              <span class="text-xs font-semibold text-green-600 bg-green-100 px-2 py-0.5 rounded-full flex-shrink-0">PASS</span>
+            </div>
+            <div class="p-4 bg-red-50 border border-red-200 rounded-xl flex items-start justify-between gap-3">
+              <div><div class="font-semibold text-sm text-slate-800">Open Graph Image</div><div class="text-xs text-red-700 mt-0.5">og:image not set. Social shares will display no image.</div></div>
+              <span class="text-xs font-semibold text-red-600 bg-red-100 px-2 py-0.5 rounded-full flex-shrink-0">FAIL</span>
+            </div>
+            <div class="p-4 bg-green-50 border border-green-200 rounded-xl flex items-start justify-between gap-3">
+              <div><div class="font-semibold text-sm text-slate-800">Canonical URL</div><div class="text-xs text-green-700 mt-0.5">Canonical tag correctly self-referencing.</div></div>
+              <span class="text-xs font-semibold text-green-600 bg-green-100 px-2 py-0.5 rounded-full flex-shrink-0">PASS</span>
+            </div>
+            <div class="p-4 bg-amber-50 border border-amber-200 rounded-xl flex items-start justify-between gap-3">
+              <div><div class="font-semibold text-sm text-slate-800">Structured Data (Schema.org)</div><div class="text-xs text-amber-700 mt-0.5">Product schema present but missing 'review' and 'aggregateRating' fields.</div></div>
+              <span class="text-xs font-semibold text-amber-700 bg-amber-100 px-2 py-0.5 rounded-full flex-shrink-0">WARN</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Conversion Tab -->
+        <div id="tab-conversion" class="tab-content p-6 hidden">
+          <div class="flex items-center justify-between mb-6">
+            <h3 class="font-sora font-600 text-slate-900">Conversion & Inventory Audit</h3>
+            <span class="text-xs bg-purple-50 text-purple-700 font-semibold px-3 py-1 rounded-full">5 Opportunities</span>
+          </div>
+          <div class="space-y-3">
+            <div class="p-4 bg-amber-50 border border-amber-200 rounded-xl">
+              <div class="font-semibold text-sm text-slate-800 mb-1">Cart Abandonment Risk: High</div>
+              <div class="text-xs text-amber-700">No exit-intent popup or cart recovery email flow detected.</div>
+            </div>
+            <div class="p-4 bg-red-50 border border-red-200 rounded-xl">
+              <div class="font-semibold text-sm text-slate-800 mb-1">Checkout Friction</div>
+              <div class="text-xs text-red-700">5-step checkout detected. Industry best practice is 2–3 steps. Estimated 18% drop-off.</div>
+            </div>
+            <div class="p-4 bg-green-50 border border-green-200 rounded-xl">
+              <div class="font-semibold text-sm text-slate-800 mb-1">Product Images</div>
+              <div class="text-xs text-green-700">Average 3.2 images per product. Meets recommended minimum of 3.</div>
+            </div>
+            <div class="relative p-4 rounded-xl border-2 border-dashed border-slate-200 bg-slate-50 overflow-hidden">
+              <div class="filter blur-sm pointer-events-none h-20 bg-slate-100 rounded-lg"></div>
+              <div class="absolute inset-0 flex items-center justify-center">
+                <button onclick="openModal('pro')" class="bg-brand-600 hover:bg-brand-700 text-white text-sm font-semibold px-5 py-2.5 rounded-xl shadow-lg flex items-center gap-2">
+                  <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M16.5 10.5V6.75a4.5 4.5 0 10-9 0v3.75m-.75 11.25h10.5a2.25 2.25 0 002.25-2.25v-6.75a2.25 2.25 0 00-2.25-2.25H6.75a2.25 2.25 0 00-2.25 2.25v6.75a2.25 2.25 0 002.25 2.25z"/></svg>
+                  Unlock Full Conversion Report
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Premium CTA Banner -->
+      <div class="mt-8 bg-gradient-to-br from-brand-600 to-brand-800 rounded-2xl p-7 text-center relative overflow-hidden">
+        <div class="absolute inset-0 grid-overlay opacity-20"></div>
+        <div class="relative z-10">
+          <div class="text-xs font-semibold text-blue-200 uppercase tracking-wider mb-3">Ready for Professional Fixes?</div>
+          <h3 class="text-2xl font-sora font-700 text-white mb-3">Unlock the Rectification Tool</h3>
+          <p class="text-blue-200 text-sm mb-6 max-w-xl mx-auto">Our certified experts will resolve every issue found in this report — guaranteed within your chosen SLA. Payment is only requested after ticket review.</p>
+          <div class="flex flex-col sm:flex-row gap-3 justify-center">
+            <button onclick="openModal('basic')" class="bg-white/15 border border-white/30 text-white font-semibold px-6 py-3 rounded-xl hover:bg-white/25 transition-all text-sm">Basic – $99</button>
+            <button onclick="openModal('pro')" class="bg-white text-brand-700 font-semibold px-6 py-3 rounded-xl hover:bg-blue-50 transition-all shadow-lg text-sm">⭐ Pro – $199 (Popular)</button>
+            <button onclick="openModal('enterprise')" class="bg-white/15 border border-white/30 text-white font-semibold px-6 py-3 rounded-xl hover:bg-white/25 transition-all text-sm">Enterprise – $399</button>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+
+<!-- ════════════════════════════════════════════════
+     MODAL – RECTIFICATION TOOL
+════════════════════════════════════════════════ -->
+<div id="rectModal" class="modal-backdrop items-center justify-center p-4" onclick="closeModalOutside(event)">
+  <div class="modal-box bg-white rounded-2xl shadow-2xl w-full max-w-2xl max-h-screen overflow-y-auto" id="modalBox">
+
+    <!-- Modal header -->
+    <div class="flex items-center justify-between p-6 border-b border-slate-100">
+      <div>
+        <div class="text-xs text-slate-400 font-semibold uppercase tracking-wider mb-1">Premium Service</div>
+        <h3 class="text-xl font-sora font-700 text-slate-900">Rectification Tool</h3>
+      </div>
+      <button onclick="closeModal()" class="w-9 h-9 flex items-center justify-center rounded-lg hover:bg-slate-100 text-slate-400 hover:text-slate-700 transition-all">
+        <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+      </button>
+    </div>
+
+    <!-- Package selector -->
+    <div class="p-6 border-b border-slate-100">
+      <p class="text-sm text-slate-500 mb-4">Select your package:</p>
+      <div class="grid grid-cols-3 gap-3">
+        <div class="pkg-card bg-white border-2 border-slate-200 rounded-xl p-4 text-center" id="pkg-basic" onclick="selectPackage('basic')">
+          <div class="text-xs font-semibold text-slate-400 mb-1">Basic</div>
+          <div class="text-xl font-sora font-800 text-slate-900">$99</div>
+          <div class="text-xs text-slate-500 mt-1">1-day · 30-day warranty</div>
+        </div>
+        <div class="pkg-card popular bg-white border-2 border-brand-600 rounded-xl p-4 text-center selected" id="pkg-pro" onclick="selectPackage('pro')">
+          <div class="text-xs font-semibold text-brand-600 mb-1">⭐ Pro</div>
+          <div class="text-xl font-sora font-800 text-brand-700">$199</div>
+          <div class="text-xs text-brand-500 mt-1">Same-day · 90-day warranty</div>
+        </div>
+        <div class="pkg-card bg-white border-2 border-slate-200 rounded-xl p-4 text-center" id="pkg-enterprise" onclick="selectPackage('enterprise')">
+          <div class="text-xs font-semibold text-slate-400 mb-1">Enterprise</div>
+          <div class="text-xl font-sora font-800 text-slate-900">$399</div>
+          <div class="text-xs text-slate-500 mt-1">Same-day · Lifetime</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Form -->
+    <div class="p-6" id="formSection">
+      <p class="text-sm text-slate-500 mb-5">Fill in your details and our team will review your request and send payment instructions within 24 hours.</p>
+      <div class="space-y-4">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label class="text-xs font-semibold text-slate-600 block mb-1.5">Full Name <span class="text-red-500">*</span></label>
+            <input id="fName" type="text" class="sf-input" placeholder="Jane Smith" />
+          </div>
+          <div>
+            <label class="text-xs font-semibold text-slate-600 block mb-1.5">Email Address <span class="text-red-500">*</span></label>
+            <input id="fEmail" type="email" class="sf-input" placeholder="jane@youragency.com" />
+          </div>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label class="text-xs font-semibold text-slate-600 block mb-1.5">Phone Number <span class="text-slate-400 font-normal">(optional)</span></label>
+            <input id="fPhone" type="tel" class="sf-input" placeholder="+1 555 000 0000" />
+          </div>
+          <div>
+            <label class="text-xs font-semibold text-slate-600 block mb-1.5">Store URL <span class="text-red-500">*</span></label>
+            <input id="fUrl" type="url" class="sf-input" placeholder="https://clientstore.com" />
+          </div>
+        </div>
+        <div>
+          <label class="text-xs font-semibold text-slate-600 block mb-1.5">Additional Notes / Special Instructions</label>
+          <textarea id="fNotes" class="sf-input resize-none" rows="3" placeholder="Describe any specific issues, priorities, or deadlines…"></textarea>
+        </div>
+
+        <!-- Error msg -->
+        <div id="formError" class="hidden bg-red-50 border border-red-200 text-red-700 text-sm px-4 py-3 rounded-xl"></div>
+
+        <button onclick="submitForm()" class="w-full bg-brand-600 hover:bg-brand-700 text-white font-semibold py-3.5 rounded-xl transition-all shadow-sm hover:shadow-md flex items-center justify-center gap-2 text-sm" id="submitBtn">
+          <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M6 12L3.269 3.126A59.768 59.768 0 0121.485 12 59.77 59.77 0 013.27 20.876L5.999 12zm0 0h7.5"/></svg>
+          Submit Request
+        </button>
+        <p class="text-center text-xs text-slate-400">No payment required now · Our team will contact you within 24 hours with instructions</p>
+      </div>
+    </div>
+
+    <!-- Confirmation (hidden by default) -->
+    <div id="confirmSection" class="hidden p-8 text-center">
+      <div class="w-16 h-16 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-5">
+        <svg class="w-8 h-8 text-green-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5"/></svg>
+      </div>
+      <h3 class="text-xl font-sora font-700 text-slate-900 mb-2">Request Submitted!</h3>
+      <p class="text-slate-500 text-sm mb-6">Our team will review your request and send payment instructions within 24 hours.</p>
+      <div class="bg-slate-50 border border-slate-200 rounded-xl p-5 text-left mb-6">
+        <div class="text-xs text-slate-400 font-semibold mb-3 uppercase tracking-wide">Ticket Details</div>
+        <div class="grid grid-cols-2 gap-y-2 text-sm">
+          <span class="text-slate-500">Ticket ID</span><span class="font-mono font-semibold text-slate-800" id="ticketId">—</span>
+          <span class="text-slate-500">Package</span><span class="font-semibold text-slate-800 capitalize" id="ticketPkg">—</span>
+          <span class="text-slate-500">Store URL</span><span class="font-semibold text-slate-800 truncate" id="ticketUrl">—</span>
+          <span class="text-slate-500">Status</span><span class="text-green-600 font-semibold">Under Review</span>
+        </div>
+      </div>
+      <button onclick="closeModal()" class="bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold px-8 py-3 rounded-xl transition-all text-sm">Close</button>
+    </div>
+
+  </div>
+</div>
+
+
+<!-- ════════════════════════════════════════════════
+     JAVASCRIPT
+════════════════════════════════════════════════ -->
+<script>
+/* ── State ── */
+let currentUrl = '';
+let selectedPkg = 'pro';
+
+/* ── Navbar scroll effect ── */
+window.addEventListener('scroll', () => {
+  document.getElementById('navbar').classList.toggle('scrolled', window.scrollY > 20);
+});
+
+/* ── Mobile menu ── */
+function toggleMobileMenu() {
+  document.getElementById('mobileMenu').classList.toggle('hidden');
+}
+
+/* ── Page navigation ── */
+function showPage(pageId) {
+  document.querySelectorAll('.page').forEach(p => {
+    p.classList.remove('active');
+    setTimeout(() => { if(!p.classList.contains('active')) p.style.display='none'; }, 400);
+  });
+  const target = document.getElementById('page-' + pageId);
+  target.style.display = 'block';
+  setTimeout(() => target.classList.add('active'), 10);
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+/* ── Animate loader bar ── */
+function animateLoader(from, to, duration) {
+  const bar = document.getElementById('loaderBar');
+  const start = performance.now();
+  function step(ts) {
+    const p = Math.min((ts - start) / duration, 1);
+    bar.style.width = (from + (to - from) * p) + '%';
+    if(p < 1) requestAnimationFrame(step);
+  }
+  requestAnimationFrame(step);
+}
+
+/* ── Start Analysis ── */
+function startAnalysis() {
+  const urlInput = document.getElementById('heroUrl');
+  let url = urlInput ? urlInput.value.trim() : '';
+  if(!url) url = 'https://demo-store.myshopify.com';
+  if(!url.startsWith('http')) url = 'https://' + url;
+  currentUrl = url;
+
+  // Show scanning page
+  showPage('scanning');
+  document.getElementById('scanUrl').textContent = url;
+  document.getElementById('reportUrlDisplay').textContent = url;
+  document.getElementById('fUrl').value = url;
+
+  // Reset check items
+  document.querySelectorAll('.check-item').forEach(el => {
+    el.classList.remove('text-white', 'text-green-400');
+    el.classList.add('text-slate-500');
+    const circle = el.querySelector('.check-circle');
+    circle.className = 'w-5 h-5 border border-slate-700 rounded-full flex-shrink-0 check-circle';
+    circle.innerHTML = '';
+  });
+
+  // Animate scan progress
+  const progressEl = document.getElementById('scanProgress');
+  const percentEl  = document.getElementById('scanPercent');
+  let pct = 0;
+  const interval = setInterval(() => {
+    pct = Math.min(pct + (Math.random() * 3.5), 95);
+    progressEl.style.width = pct + '%';
+    percentEl.textContent = Math.round(pct) + '%';
+  }, 120);
+
+  // Animate check items
+  document.querySelectorAll('.check-item').forEach((el, i) => {
+    setTimeout(() => {
+      el.classList.remove('text-slate-500');
+      el.classList.add('text-slate-300');
+      const circle = el.querySelector('.check-circle');
+      circle.className = 'w-5 h-5 border border-brand-400 rounded-full flex-shrink-0 check-circle flex items-center justify-center';
+      circle.style.background = 'rgba(59,130,246,.15)';
+    }, parseInt(el.dataset.delay));
+    setTimeout(() => {
+      el.classList.remove('text-slate-300');
+      el.classList.add('text-green-400');
+      const circle = el.querySelector('.check-circle');
+      circle.className = 'w-5 h-5 bg-green-500 rounded-full flex-shrink-0 check-circle flex items-center justify-center';
+      circle.innerHTML = '<svg class="w-3 h-3 text-white" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M16.704 4.153a.75.75 0 01.143 1.052l-8 10.5a.75.75 0 01-1.127.075l-4.5-4.5a.75.75 0 011.06-1.06l3.894 3.893 7.48-9.817a.75.75 0 011.05-.143z" clip-rule="evenodd"/></svg>';
+    }, parseInt(el.dataset.delay) + 800);
+  });
+
+  // Complete after 5.5s
+  setTimeout(() => {
+    clearInterval(interval);
+    progressEl.style.width = '100%';
+    percentEl.textContent = '100%';
+    setTimeout(() => showReport(), 600);
+  }, 5400);
+}
+
+/* ── Show Report ── */
+function showReport() {
+  // Randomize scores slightly for demo feel
+  const s = { sec: 46+Math.floor(Math.random()*18), perf: 60+Math.floor(Math.random()*20), seo: 68+Math.floor(Math.random()*16), cvr: 55+Math.floor(Math.random()*18) };
+  const overall = Math.round((s.sec+s.perf+s.seo+s.cvr)/4);
+
+  document.getElementById('secScore').textContent  = s.sec;
+  document.getElementById('perfScore').textContent = s.perf;
+  document.getElementById('seoScore').textContent  = s.seo;
+  document.getElementById('cvrScore').textContent  = s.cvr;
+  document.getElementById('overallScore').textContent = overall;
+
+  // Score label
+  const lbl = document.getElementById('scoreLabel');
+  if(overall >= 80) { lbl.className='mt-2 text-xs font-semibold px-3 py-1 rounded-full bg-green-100 text-green-700'; lbl.textContent='Good'; }
+  else if(overall >= 60) { lbl.className='mt-2 text-xs font-semibold px-3 py-1 rounded-full bg-amber-100 text-amber-700'; lbl.textContent='Needs Work'; }
+  else { lbl.className='mt-2 text-xs font-semibold px-3 py-1 rounded-full bg-red-100 text-red-700'; lbl.textContent='Critical Issues'; }
+
+  showPage('report');
+
+  // Animate bars and ring after render
+  setTimeout(() => {
+    document.querySelectorAll('.metric-bar').forEach(b => b.classList.add('animate'));
+    const circumference = 251.2;
+    const offset = circumference - (overall / 100) * circumference;
+    document.getElementById('overallRing').style.strokeDashoffset = offset;
+    document.getElementById('secBar').style.setProperty('--w', s.sec+'%');
+    document.getElementById('perfBar').style.setProperty('--w', s.perf+'%');
+    document.getElementById('seoBar').style.setProperty('--w', s.seo+'%');
+    document.getElementById('cvrBar').style.setProperty('--w', s.cvr+'%');
+  }, 300);
+}
+
+/* ── Tabs ── */
+function switchTab(btn, tabId) {
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.querySelectorAll('.tab-content').forEach(t => t.classList.add('hidden'));
+  btn.classList.add('active');
+  document.getElementById(tabId).classList.remove('hidden');
+}
+
+/* ── Modal ── */
+function openModal(pkg) {
+  selectedPkg = pkg || 'pro';
+  selectPackage(selectedPkg);
+  document.getElementById('formSection').classList.remove('hidden');
+  document.getElementById('confirmSection').classList.add('hidden');
+  document.getElementById('formError').classList.add('hidden');
+  const m = document.getElementById('rectModal');
+  m.classList.add('open');
+  document.body.style.overflow = 'hidden';
+}
+function closeModal() {
+  const m = document.getElementById('rectModal');
+  m.classList.remove('open');
+  document.body.style.overflow = '';
+}
+function closeModalOutside(e) {
+  if(e.target === document.getElementById('rectModal')) closeModal();
+}
+function selectPackage(pkg) {
+  selectedPkg = pkg;
+  ['basic','pro','enterprise'].forEach(p => {
+    const el = document.getElementById('pkg-'+p);
+    if(p === pkg) { el.classList.add('selected'); el.style.borderColor='#2563eb'; el.style.background='#eff6ff'; }
+    else { el.classList.remove('selected'); el.style.borderColor=''; el.style.background=''; }
+  });
+}
+
+/* ── Generate Ticket ID ── */
+function generateTicketId() {
+  const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+  return 'SFX-' + Array.from({length:8}, () => chars[Math.floor(Math.random()*chars.length)]).join('');
+}
+
+/* ── Submit Form ── */
+function submitForm() {
+  const name  = document.getElementById('fName').value.trim();
+  const email = document.getElementById('fEmail').value.trim();
+  const url   = document.getElementById('fUrl').value.trim();
+  const errEl = document.getElementById('formError');
+
+  // Validate
+  if(!name) { showError('Please enter your full name.'); return; }
+  if(!email || !email.includes('@')) { showError('Please enter a valid email address.'); return; }
+  if(!url) { showError('Please enter a store URL.'); return; }
+
+  errEl.classList.add('hidden');
+  const btn = document.getElementById('submitBtn');
+  btn.disabled = true;
+  btn.innerHTML = '<svg class="w-4 h-4 animate-spin" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"></path></svg> Submitting…';
+
+  // Simulate API call (replace with real Netlify function endpoint)
+  setTimeout(() => {
+    const ticketId = generateTicketId();
+    document.getElementById('ticketId').textContent  = ticketId;
+    document.getElementById('ticketPkg').textContent = selectedPkg.charAt(0).toUpperCase() + selectedPkg.slice(1);
+    document.getElementById('ticketUrl').textContent  = url;
+
+    document.getElementById('formSection').classList.add('hidden');
+    document.getElementById('confirmSection').classList.remove('hidden');
+
+    btn.disabled = false;
+    btn.innerHTML = '<svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M6 12L3.269 3.126A59.768 59.768 0 0121.485 12 59.77 59.77 0 013.27 20.876L5.999 12zm0 0h7.5"/></svg> Submit Request';
+  }, 2000);
+}
+
+function showError(msg) {
+  const errEl = document.getElementById('formError');
+  errEl.textContent = msg;
+  errEl.classList.remove('hidden');
+  errEl.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+}
+
+/* ── Scroll Reveal ── */
+const revealObserver = new IntersectionObserver((entries) => {
+  entries.forEach(e => { if(e.isIntersecting) { e.target.classList.add('visible'); revealObserver.unobserve(e.target); } });
+}, { threshold: 0.12 });
+document.querySelectorAll('.reveal').forEach(el => revealObserver.observe(el));
+
+/* ── Smooth scroll for anchor links ── */
+document.querySelectorAll('a[href^="#"]').forEach(a => {
+  a.addEventListener('click', e => {
+    const target = document.querySelector(a.getAttribute('href'));
+    if(target) { e.preventDefault(); target.scrollIntoView({ behavior: 'smooth' }); }
+  });
+});
+
+/* ── Auto-fill URL in modal from hero input ── */
+document.getElementById('heroUrl').addEventListener('input', e => {
+  document.getElementById('fUrl').value = e.target.value;
+});
+</script> 
+</body>
+</html>
